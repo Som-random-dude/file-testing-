@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        input{
+            outline: none;
+            padding: 10px;
+            width: 200px;
+        }
+        button{
+            border: none;
+            padding: 20px 40px;
+            border-radius: 20%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <input type="text" class="expense" placeholder="enter your expense account">
+    <!-- FIXED: Changed "catogory" to "category" -->
+    <input type="text" class="category" placeholder="category for your expense">
+    <div id="message"></div>
+    
+    <button onclick="saveData()">
+        submit
+    </button>
+
+    <script>
+        async function saveData() {
+            // FIXED: Added error checking
+            const expenseInput = document.querySelector('.expense');
+            const categoryInput = document.querySelector('.category');
+            
+            // Check if elements exist before accessing .value
+            if (!expenseInput || !categoryInput) {
+                console.error('Input elements not found!');
+                console.log('Expense input:', expenseInput);
+                console.log('Category input:', categoryInput);
+                return;
+            }
+            
+            const expense = expenseInput.value;
+            const category = categoryInput.value;
+            const messageDiv = document.getElementById('message');
+            
+            // Clear previous messages
+            messageDiv.textContent = '';
+            
+            // Send data to Flask server
+            try {
+                const response = await fetch('http://localhost:5000/save', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        expense: expense,
+                        category: category
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    messageDiv.textContent = '✅ Data saved successfully!';
+                    messageDiv.style.color = 'green';
+                    
+                    // Clear inputs
+                    expenseInput.value = '';
+                    categoryInput.value = '';
+                } else {
+                    messageDiv.textContent = '❌ Error: ' + result.error;
+                    messageDiv.style.color = 'red';
+                }
+            } catch (error) {
+                messageDiv.textContent = '❌ Network error. Make sure Flask server is running.';
+                messageDiv.style.color = 'red';
+            }
+        }
+    </script>
+</body>
+</html>
